@@ -10,3 +10,6 @@
 - [x] Add category-colored photo fallbacks and contain card titles below the photo
 - [x] Position campaign badges inside the photo and keep cards evenly stretched
 - [x] Align the raised-total panel with the discovery introduction
+- [ ] Verify the completed campaign-card and discovery layout in the preview
+- [ ] Use a wide two-column desktop layout on campaign details and remove public Paybill instructions
+- [ ] Verify campaign discovery and detail layouts on mobile and desktop, then save the changes

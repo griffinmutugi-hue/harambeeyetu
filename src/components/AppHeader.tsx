@@ -17,7 +17,7 @@ export function AppHeader({ title, back }: { title?: string; back?: boolean }) {
   };
 
   return (
-    <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border/60 bg-background/85 px-5 py-4 backdrop-blur-md">
+    <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border/60 bg-background/85 px-5 py-4 backdrop-blur-md md:px-8 xl:px-12">
       <div className="flex items-center gap-2">
         {back ? (
           <Link

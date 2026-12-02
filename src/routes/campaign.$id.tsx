@@ -14,7 +14,7 @@ import {
   postCampaignUpdate,
   startDonation,
 } from "@/lib/campaigns.functions";
-import { Check, Copy, MessageCircle, Share2, X } from "lucide-react";
+import { Check, MessageCircle, Share2, X } from "lucide-react";
 
 const detailQuery = (id: string) =>
   queryOptions({
@@ -80,7 +80,6 @@ function CampaignDetail() {
   const { data: campaign } = useSuspenseQuery(detailQuery(id));
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
-  const [referenceCopied, setReferenceCopied] = useState(false);
 
   if (!campaign) {
     return (
@@ -92,41 +91,6 @@ function CampaignDetail() {
 
   const pct = Math.min(100, Math.round((campaign.raised / campaign.goal) * 100));
   const isOrganizer = !!user && !!campaign.creatorId && user.id === campaign.creatorId;
-
-  const copyPaybillReference = async () => {
-    try {
-      if (navigator.clipboard?.writeText) {
-        try {
-          await navigator.clipboard.writeText(campaign.paybillReference);
-        } catch {
-          const fallback = document.createElement("textarea");
-          fallback.value = campaign.paybillReference;
-          fallback.setAttribute("readonly", "");
-          fallback.className = "pointer-events-none fixed left-0 top-0 h-px w-px opacity-0";
-          document.body.appendChild(fallback);
-          fallback.select();
-          const copied = document.execCommand("copy");
-          fallback.remove();
-          if (!copied) throw new Error("Clipboard copy was unavailable.");
-        }
-      } else {
-        const fallback = document.createElement("textarea");
-        fallback.value = campaign.paybillReference;
-        fallback.setAttribute("readonly", "");
-        fallback.className = "pointer-events-none fixed left-0 top-0 h-px w-px opacity-0";
-        document.body.appendChild(fallback);
-        fallback.select();
-        const copied = document.execCommand("copy");
-        fallback.remove();
-        if (!copied) throw new Error("Clipboard copy was unavailable.");
-      }
-      setReferenceCopied(true);
-      toast.success("Paybill reference copied.");
-      window.setTimeout(() => setReferenceCopied(false), 2000);
-    } catch {
-      toast.error("Couldn't copy the reference. Please copy it manually.");
-    }
-  };
 
   const share = async () => {
     const url = `${window.location.origin}/campaign/${id}`;
@@ -141,165 +105,170 @@ function CampaignDetail() {
   };
 
   return (
-    <div className="app-shell pb-32">
+    <div className="app-shell mx-0 max-w-none pb-32 shadow-none">
       <AppHeader back />
 
-      {campaign.image && (
-        <div className="relative">
-          <img src={campaign.image} alt={campaign.title} className="aspect-[5/4] w-full object-cover" suppressHydrationWarning />
-          <span className="absolute left-4 top-4 rounded-full bg-background/90 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-foreground backdrop-blur">
-            {categoryLabel[campaign.category as Category] ?? "Other"}
-          </span>
-        </div>
-      )}
+      <main className="mx-auto w-full max-w-screen-2xl px-5 py-5 md:px-8 lg:px-12 lg:py-8">
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(22rem,2fr)] lg:gap-10">
+          <div className="min-w-0 lg:col-span-2">
+            {campaign.image && (
+              <div className="relative overflow-hidden">
+                <img
+                  src={campaign.image}
+                  alt={campaign.title}
+                  className="max-h-[34rem] aspect-[5/4] w-full object-cover md:aspect-[16/7]"
+                  suppressHydrationWarning
+                />
+                <span className="absolute left-4 top-4 rounded-full bg-background/90 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-foreground backdrop-blur">
+                  {categoryLabel[campaign.category as Category] ?? "Other"}
+                </span>
+              </div>
+            )}
+            <h1 className="mt-5 break-words font-display text-2xl font-bold leading-tight md:text-3xl lg:text-4xl">
+              {campaign.title}
+            </h1>
+          </div>
 
-      <div className="px-5 pt-5">
-        <h1 className="font-display text-2xl font-bold leading-tight">{campaign.title}</h1>
-        <div className="mt-2.5 flex items-center gap-2.5">
-          {campaign.organizerPhoto ? (
-            <img
-              src={campaign.organizerPhoto}
-              alt={campaign.organizer}
-              loading="lazy"
-              width={80}
-              height={80}
-              className="h-10 w-10 rounded-full object-cover"
-              suppressHydrationWarning
-            />
-          ) : (
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 font-display text-sm font-bold text-primary">
-              {campaign.organizer.charAt(0).toUpperCase()}
-            </span>
-          )}
-          <p className="text-sm text-muted-foreground">
-            Organized by{" "}
-            <span className="font-semibold text-foreground">{campaign.organizer}</span>
-          </p>
-        </div>
-
-        <div className="mt-5 rounded-2xl border border-border bg-card p-4">
-          <div className="flex items-end justify-between">
-            <div>
-              <p className="font-display text-2xl font-bold text-primary">{formatKES(campaign.raised)}</p>
-              <p className="text-xs text-muted-foreground">raised of {formatKES(campaign.goal)}</p>
+          <aside className="min-w-0 space-y-5 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-2 lg:self-start">
+            <div className="flex items-center gap-3">
+              {campaign.organizerPhoto ? (
+                <img
+                  src={campaign.organizerPhoto}
+                  alt={campaign.organizer}
+                  loading="lazy"
+                  width={80}
+                  height={80}
+                  className="h-10 w-10 shrink-0 rounded-full object-cover"
+                  suppressHydrationWarning
+                />
+              ) : (
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 font-display text-sm font-bold text-primary">
+                  {campaign.organizer.charAt(0).toUpperCase()}
+                </span>
+              )}
+              <p className="min-w-0 text-sm text-muted-foreground">
+                Organized by <span className="font-semibold text-foreground">{campaign.organizer}</span>
+              </p>
             </div>
-            <p className="font-display text-lg font-bold text-foreground">{pct}%</p>
-          </div>
-          <div className="mt-3">
-            <ProgressBar raised={campaign.raised} goal={campaign.goal} />
-          </div>
-          <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
-            <span><b className="text-foreground">{campaign.donorCount}</b> donors</span>
-             <span>
-               {campaign.deadline ? (
-                 <><b className="text-foreground">{campaign.daysLeft}</b> days left</>
-               ) : (
-                 <b className="text-foreground">No deadline</b>
-               )}
-             </span>
-          </div>
-        </div>
 
-        <section className="mt-6 rounded-2xl border border-border bg-card p-4">
-          <h2 className="font-display text-base font-bold">Pay via M-Pesa</h2>
-          <p className="mt-1 text-xs text-muted-foreground">Harambee Yetu test Paybill</p>
-          <p className="mt-1 font-display text-lg font-bold">174379</p>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            Test number only — it cannot receive live donations.
-          </p>
-          <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3">
-            <div>
-              <p className="text-xs text-muted-foreground">Account reference</p>
-              <p className="font-mono text-sm font-semibold">{campaign.paybillReference}</p>
+            <div className="rounded-lg border border-border bg-card p-4">
+              <div className="flex items-end justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-display text-2xl font-bold text-primary">{formatKES(campaign.raised)}</p>
+                  <p className="text-xs text-muted-foreground">raised of {formatKES(campaign.goal)}</p>
+                </div>
+                <p className="shrink-0 font-display text-lg font-bold text-foreground">{pct}%</p>
+              </div>
+              <div className="mt-3">
+                <ProgressBar raised={campaign.raised} goal={campaign.goal} />
+              </div>
+              <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
+                <span><b className="text-foreground">{campaign.donorCount}</b> donors</span>
+                <span>
+                  {campaign.deadline ? (
+                    <><b className="text-foreground">{campaign.daysLeft}</b> days left</>
+                  ) : (
+                    <b className="text-foreground">No deadline</b>
+                  )}
+                </span>
+              </div>
+              {campaign.isAcceptingDonations ? (
+                <Button
+                  type="button"
+                  onClick={() => setOpen(true)}
+                  className="mt-5 hidden h-auto w-full rounded-full bg-accent py-4 font-display text-base font-bold text-accent-foreground shadow-none hover:bg-accent/90 lg:inline-flex"
+                >
+                  Donate Now
+                </Button>
+              ) : (
+                <div className="mt-5 hidden rounded-full bg-secondary py-4 text-center font-display text-base font-bold text-secondary-foreground lg:block">
+                  Campaign ended
+                </div>
+              )}
             </div>
+          </aside>
+
+          <article className="min-w-0 lg:col-start-1 lg:row-start-2">
+            <section>
+              <h2 className="font-display text-base font-bold">The story</h2>
+              <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed text-foreground/85">
+                {campaign.story}
+              </p>
+            </section>
+
+            {isOrganizer && <PostUpdate campaignId={id} />}
+
+            <section className="mt-7">
+              <h2 className="font-display text-base font-bold">
+                Donors <span className="text-muted-foreground">({campaign.donorCount})</span>
+              </h2>
+              <div className="mt-3 space-y-2.5">
+                {campaign.donors.map((d, i) => (
+                  <div key={i} className="flex items-center gap-3 rounded-lg border border-border bg-card px-4 py-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 font-display text-sm font-bold text-primary">
+                      {d.name.charAt(0).toUpperCase()}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold">{d.name}</p>
+                      <p className="text-[11px] text-muted-foreground">{d.when}</p>
+                    </div>
+                    <p className="shrink-0 font-display text-sm font-bold text-foreground">{formatKES(d.amount)}</p>
+                  </div>
+                ))}
+                {campaign.donors.length === 0 && (
+                  <p className="py-6 text-center text-sm text-muted-foreground">
+                    Be the first to give to this harambee.
+                  </p>
+                )}
+              </div>
+            </section>
+
+            <section className="mt-7">
+              <h2 className="font-display text-base font-bold">Updates</h2>
+              <div className="mt-3 space-y-3">
+                {campaign.updates.map((u) => (
+                  <div key={u.id} className="rounded-lg border border-border bg-card p-4">
+                    <p className="text-sm leading-relaxed text-foreground/85">{u.content}</p>
+                    <p className="mt-2 text-[11px] text-muted-foreground">
+                      <span className="font-semibold text-primary">{campaign.organizer}</span> · {u.when}
+                    </p>
+                  </div>
+                ))}
+                {campaign.updates.length === 0 && (
+                  <p className="rounded-lg border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
+                    The organizer hasn't posted any updates yet.
+                  </p>
+                )}
+              </div>
+            </section>
+
             <Button
               type="button"
               variant="outline"
-              size="icon"
-              title="Copy reference"
-              aria-label={referenceCopied ? "Reference copied" : "Copy reference"}
-              onClick={copyPaybillReference}
+              onClick={share}
+              className="mt-6 h-auto w-full rounded-full py-3.5 text-sm font-semibold"
             >
-              {referenceCopied ? <Check /> : <Copy />}
+              <Share2 className="h-4 w-4" />
+              Share this harambee
             </Button>
+          </article>
+        </div>
+      </main>
+
+      <div className="fixed bottom-0 left-1/2 z-30 w-full max-w-[480px] -translate-x-1/2 border-t border-border/60 bg-background/95 px-5 py-4 backdrop-blur-md lg:hidden">
+        {campaign.isAcceptingDonations ? (
+          <Button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="h-auto w-full rounded-full bg-accent py-4 font-display text-base font-bold text-accent-foreground shadow-none hover:bg-accent/90"
+          >
+            Donate Now
+          </Button>
+        ) : (
+          <div className="rounded-full bg-secondary py-4 text-center font-display text-base font-bold text-secondary-foreground">
+            Campaign ended
           </div>
-        </section>
-
-        <section className="mt-6">
-          <h2 className="font-display text-base font-bold">The story</h2>
-          <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed text-foreground/85">
-            {campaign.story}
-          </p>
-        </section>
-
-        {isOrganizer && <PostUpdate campaignId={id} />}
-
-        <section className="mt-7">
-          <h2 className="font-display text-base font-bold">
-            Donors <span className="text-muted-foreground">({campaign.donorCount})</span>
-          </h2>
-          <div className="mt-3 space-y-2.5">
-            {campaign.donors.map((d, i) => (
-              <div key={i} className="flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 font-display text-sm font-bold text-primary">
-                  {d.name.charAt(0).toUpperCase()}
-                </span>
-                <div className="flex-1">
-                  <p className="text-sm font-semibold">{d.name}</p>
-                  <p className="text-[11px] text-muted-foreground">{d.when}</p>
-                </div>
-                <p className="font-display text-sm font-bold text-foreground">{formatKES(d.amount)}</p>
-              </div>
-            ))}
-            {campaign.donors.length === 0 && (
-              <p className="py-6 text-center text-sm text-muted-foreground">
-                Be the first to give to this harambee.
-              </p>
-            )}
-          </div>
-        </section>
-
-        <section className="mt-7">
-          <h2 className="font-display text-base font-bold">Updates</h2>
-          <div className="mt-3 space-y-3">
-            {campaign.updates.map((u) => (
-              <div key={u.id} className="rounded-2xl border border-border bg-card p-4">
-                <p className="text-sm leading-relaxed text-foreground/85">{u.content}</p>
-                <p className="mt-2 text-[11px] text-muted-foreground">
-                  <span className="font-semibold text-primary">{campaign.organizer}</span> · {u.when}
-                </p>
-              </div>
-            ))}
-            {campaign.updates.length === 0 && (
-              <p className="rounded-2xl border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
-                The organizer hasn't posted any updates yet.
-              </p>
-            )}
-          </div>
-        </section>
-
-        <button
-          onClick={share}
-          className="mt-6 flex w-full items-center justify-center gap-2 rounded-full border border-border bg-card py-3.5 text-sm font-semibold text-foreground"
-        >
-          <Share2 className="h-4 w-4" />
-          Share this harambee
-        </button>
-      </div>
-
-       <div className="fixed bottom-0 left-1/2 z-30 w-full max-w-[480px] -translate-x-1/2 border-t border-border/60 bg-background/95 px-5 py-4 backdrop-blur-md">
-         {campaign.isAcceptingDonations ? (
-           <button
-             onClick={() => setOpen(true)}
-             className="w-full rounded-full bg-accent py-4 font-display text-base font-bold text-accent-foreground transition-transform active:scale-[0.98]"
-           >
-             Donate Now
-           </button>
-         ) : (
-           <div className="rounded-full bg-secondary py-4 text-center font-display text-base font-bold text-secondary-foreground">
-             Campaign ended
-           </div>
-         )}
+        )}
       </div>
 
       {open && (
