@@ -110,7 +110,7 @@ function CampaignDetail() {
 
       <main className="mx-auto w-full max-w-screen-2xl px-5 py-5 md:px-8 lg:px-12 lg:py-8">
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(22rem,2fr)] lg:gap-10">
-          <div className="min-w-0 lg:col-span-2">
+          <div className="min-w-0 lg:col-start-1 lg:row-start-1">
             {campaign.image && (
               <div className="relative overflow-hidden">
                 <img
@@ -129,7 +129,7 @@ function CampaignDetail() {
             </h1>
           </div>
 
-          <aside className="min-w-0 space-y-5 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-2 lg:self-start">
+          <aside className="min-w-0 space-y-5 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1 lg:self-start">
             <div className="flex items-center gap-3">
               {campaign.organizerPhoto ? (
                 <img
