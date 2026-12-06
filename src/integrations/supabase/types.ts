@@ -22,6 +22,7 @@ export type Database = {
           creator_id: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           campaign_id: string
           content: string
@@ -72,6 +73,7 @@ export type Database = {
           story: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           completed_at?: string | null
@@ -130,6 +132,7 @@ export type Database = {
           message: string | null
           mpesa_transaction_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           campaign_id: string
@@ -187,6 +190,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           campaign_id: string
@@ -240,6 +244,7 @@ export type Database = {
           phone: string | null
           profile_photo: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -260,6 +265,23 @@ export type Database = {
       }
     }
     Views: {
+      campaign_donor_leaderboard: {
+        Row: {
+          campaign_id: string | null
+          donor_name: string | null
+          total_amount: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "donations_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       donation_feed: {
         Row: {
           amount: number | null
@@ -270,6 +292,7 @@ export type Database = {
           is_anonymous: boolean | null
           message: string | null
         }
+        ComputedFields: never
         Insert: {
           amount?: number | null
           campaign_id?: string | null
@@ -297,6 +320,14 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      donor_leaderboard: {
+        Row: {
+          donor_name: string | null
+          total_amount: number | null
+        }
+        ComputedFields: never
+        Relationships: []
       }
     }
     Functions: {

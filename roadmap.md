@@ -13,3 +13,7 @@
 - [x] Verify the completed campaign-card and discovery layout in the preview
 - [x] Use a wide two-column desktop layout on campaign details and remove public Paybill instructions
 - [x] Verify campaign discovery and detail layouts on mobile and desktop, then save the changes
+- [ ] Add live title/category search to the discovery feed
+- [ ] Add the public donor leaderboard and campaign-specific top donors
+- [ ] Add the uploaded Terms of Service and Privacy Policy as public pages
+- [ ] Verify search, donor rankings, legal pages, and shared navigation/footer
