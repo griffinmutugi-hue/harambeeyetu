@@ -2,6 +2,12 @@ export type DonorTotal = { name: string; amount: number };
 
 export type RankedDonor = DonorTotal & { rank: number };
 
+export type DonorLeaderboardData = {
+  leaders: RankedDonor[];
+  totalRaised: number;
+  donorCount: number;
+};
+
 export function rankDonorTotals(rows: readonly DonorTotal[], limit: number): RankedDonor[] {
   const safeLimit = Number.isFinite(limit) ? Math.max(0, Math.floor(limit)) : 0;
 

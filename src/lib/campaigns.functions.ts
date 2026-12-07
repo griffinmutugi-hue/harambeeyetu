@@ -14,6 +14,7 @@ import {
   isApprovedCampaignPhotoPath,
   normalizeKenyanMobile,
 } from "./campaigns";
+import { rankDonorTotals } from "./donors";
 
 const BUCKET = "campaign-photos";
 const SIGNED_URL_TTL = 60 * 60 * 24 * 7;
@@ -182,7 +183,7 @@ export const getCampaignDetail = createServerFn({ method: "GET" })
     if (!row) return null;
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const [{ data: donations }, { data: updates }, photos] = await Promise.all([
+    const [{ data: donations }, { data: updates }, { data: topDonors }, photos] = await Promise.all([
       client
         .from("donation_feed")
         .select("id, donor_name, amount, is_anonymous, created_at")
@@ -194,6 +195,12 @@ export const getCampaignDetail = createServerFn({ method: "GET" })
         .select("id, content, created_at")
         .eq("campaign_id", data.id)
         .order("created_at", { ascending: false }),
+      client
+        .from("campaign_donor_leaderboard")
+        .select("donor_name, total_amount")
+        .eq("campaign_id", data.id)
+        .order("total_amount", { ascending: false })
+        .limit(5),
       signPhotos(supabaseAdmin, campaignPhotoPaths([row])),
     ]);
 
@@ -211,7 +218,46 @@ export const getCampaignDetail = createServerFn({ method: "GET" })
         amount: Number(d.amount),
         when: relativeTime(d.created_at ?? ""),
       })),
+      topDonors: rankDonorTotals(
+        (topDonors ?? []).map((d) => ({
+          name: d.donor_name ?? "Anonymous",
+          amount: Number(d.total_amount ?? 0),
+        })),
+        5,
+      ),
       updates: mappedUpdates,
+    };
+  });
+
+export const getDonorLeaderboard = createServerFn({ method: "GET" })
+  .handler(async () => {
+    const client = publicClient();
+    const [{ data: donorRows, count, error: donorError }, { data: campaignRows, error: campaignError }] =
+      await Promise.all([
+        client
+          .from("donor_leaderboard")
+          .select("donor_name, total_amount", { count: "exact" })
+          .order("total_amount", { ascending: false })
+          .limit(20),
+        client.from("campaigns").select("current_amount").in("status", ["active", "completed"]),
+      ]);
+
+    if (donorError) throw new Error(donorError.message);
+    if (campaignError) throw new Error(campaignError.message);
+
+    return {
+      leaders: rankDonorTotals(
+        (donorRows ?? []).map((d) => ({
+          name: d.donor_name ?? "Anonymous",
+          amount: Number(d.total_amount ?? 0),
+        })),
+        20,
+      ),
+      donorCount: count ?? 0,
+      totalRaised: (campaignRows ?? []).reduce(
+        (total, campaign) => total + Number(campaign.current_amount),
+        0,
+      ),
     };
   });
 

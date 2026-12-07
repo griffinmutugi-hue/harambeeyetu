@@ -1,3 +1,5 @@
+import type { RankedDonor } from "./donors";
+
 export type Category = "medical" | "education" | "community" | "other";
 
 export type Donor = { name: string; amount: number; when: string };
@@ -53,6 +55,7 @@ export type OrganizerDashboard = {
 
 export type CampaignDetail = Campaign & {
   donors: Donor[];
+  topDonors: RankedDonor[];
   updates: CampaignUpdate[];
   donorCount: number;
 };
@@ -63,6 +66,23 @@ export const categoryLabel: Record<Category, string> = {
   community: "Community",
   other: "Other",
 };
+
+export function filterCampaigns<T extends Pick<Campaign, "title" | "category">>(
+  campaigns: readonly T[],
+  selectedCategory: string,
+  query: string,
+): T[] {
+  const category = selectedCategory.toLowerCase();
+  const search = query.trim().toLowerCase();
+
+  return campaigns.filter((campaign) => {
+    const matchesCategory = category === "all" || campaign.category === category;
+    const categoryName = categoryLabel[campaign.category] ?? campaign.category;
+    const matchesSearch =
+      !search || `${campaign.title} ${categoryName}`.toLowerCase().includes(search);
+    return matchesCategory && matchesSearch;
+  });
+}
 
 export function formatKES(n: number) {
   return "KES " + Math.round(n).toLocaleString("en-KE");
